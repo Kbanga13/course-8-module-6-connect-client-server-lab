@@ -1,5 +1,9 @@
 # Lab: Building a Front-to-Back Event Catalog
 
+A small full-stack demo: a Flask JSON API on the back end and a vanilla
+JS/HTML page on the front end. Visitors see a list of events and can add
+new ones via a form — submissions appear immediately without a page reload.
+
 ## Learning Goals
 
 - Serve a homepage using Flask
@@ -27,15 +31,38 @@ pipenv install
 pipenv shell
 ```
 
+This installs Flask, Flask-CORS, and pytest from the `Pipfile`.
+
 ---
 
 ## Running the App
 
+Start the Flask server:
+
 ```bash
-python server.py
+python app.py
 ```
 
-Then open `client/index.html` in your browser to view the frontend.
+The API will be available on `http://localhost:5000`.
+
+Then open `client/index.html` in your browser to view the front end. The page
+fetches `/events` on load and POSTs to `/events` when the form is submitted.
+CORS is enabled on the server so the browser can call the API from a
+`file://` page or a different origin.
+
+---
+
+## API Reference
+
+| Method | Path      | Body                  | Response                                                | Status |
+|--------|-----------|-----------------------|---------------------------------------------------------|--------|
+| GET    | `/`       | —                     | `{"message": "Welcome!"}`                               | 200    |
+| GET    | `/events` | —                     | `[{"id": 1, "title": "..."}, ...]`                      | 200    |
+| POST   | `/events` | `{"title": "..."}`    | `{"id": <n>, "title": "..."}`                           | 201    |
+| POST   | `/events` | `{}` or missing title | `{"error": "Missing title."}`                           | 400    |
+
+Events live in an in-memory Python list, so they reset every time the
+server restarts.
 
 ---
 
@@ -53,10 +80,10 @@ All tests must pass to complete the lab.
 
 ## Your Tasks
 
-- [ ] Implement the `/` route to return a welcome message in JSON
-- [ ] Implement a `GET /events` route that returns all event data
-- [ ] Implement a `POST /events` route that accepts a new event and returns it with status 201
-- [ ] Return a `400 Bad Request` if required data is missing in a POST
+- [x] Implement the `/` route to return a welcome message in JSON
+- [x] Implement a `GET /events` route that returns all event data
+- [x] Implement a `POST /events` route that accepts a new event and returns it with status 201
+- [x] Return a `400 Bad Request` if required data is missing in a POST
 
 ---
 
@@ -65,10 +92,10 @@ All tests must pass to complete the lab.
 ```
 .
 ├── client/
-│   ├── index.html
+│   ├── index.html      # Form + event list markup
 │   ├── styles.css
-│   └── script.js
-├── server.py
+│   └── script.js       # Fetches /events and handles form submit
+├── app.py              # Flask app with the three routes
 ├── tests/
 │   └── test_app.py
 ├── Pipfile
@@ -78,4 +105,4 @@ All tests must pass to complete the lab.
 
 ---
 
-Good luck! 🚀
+Good luck!
