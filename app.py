@@ -1,0 +1,38 @@
+from flask import Flask, jsonify, request
+from flask_cors import CORS
+
+app = Flask(__name__)
+# Enable CORS so the static client (opened via file:// or a different port)
+# can call this API from the browser without being blocked.
+CORS(app)
+
+# In-memory store — resets on every server restart. Fine for this lab; swap
+# for a database if persistence is needed.
+events = [
+    {"id": 1, "title": "Yoga in the Park"},
+    {"id": 2, "title": "Lake 5K Run"},
+]
+
+@app.route("/", methods=["GET"])
+def welcome():
+    return jsonify({"message": "Welcome!"}), 200
+
+@app.route("/events", methods=["GET"])
+def get_events():
+    return jsonify(events), 200
+
+@app.route("/events", methods=["POST"])
+def add_event():
+    data = request.get_json()
+    if not data or "title" not in data or not data["title"]:
+        return jsonify({"error": "Missing title."}), 400
+
+    # Use max(id) + 1 rather than len(events) + 1 so ids stay unique
+    # even if deletion is added later.
+    new_id = max((event["id"] for event in events), default=0) + 1
+    new_event = {"id": new_id, "title": data["title"]}
+    events.append(new_event)
+    return jsonify(new_event), 201
+
+if __name__ == "__main__":
+    app.run(debug=True)
